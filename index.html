@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Mastery Spelling Tests</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      background-color: #e0f7fa;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    h1 { color: #00838f; margin-bottom: 5px; margin-top: 40px; }
+    h3 { color: #005662; margin-top: 0; font-weight: normal; }
+
+    /* New Settings Button */
+    .settings-button {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: none;
+      border: none;
+      font-size: 30px;
+      padding: 5px;
+      box-shadow: none;
+      color: #333;
+      z-index: 20;
+    }
+
+    .mute-button {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      font-size: 30px;
+      padding: 5px;
+      box-shadow: none;
+      color: #333;
+      z-index: 20;
+    }
+
+    .card {
+      background-color: white;
+      width: 280px;
+      height: 240px; 
+      margin: 20px 0;
+      border-radius: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-25px) scale(1.05); }
+      60% { transform: translateY(5px); }
+      80% { transform: translateY(-10px); }
+    }
+    
+    .bounce { animation: bounce 0.4s ease; }
+
+    .word {
+      font-size: 50px;
+      font-weight: bold;
+      color: #333;
+      display: none; 
+    }
+
+    .audio-btn-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 80%;
+    }
+
+    .play-word-btn {
+      background-color: #29b6f6;
+      color: white;
+      font-size: 20px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 100%;
+    }
+
+    .play-sentence-btn {
+      background-color: #ffa726; 
+      color: white;
+      font-size: 16px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 100%;
+    }
+
+    .folder-tag {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background-color: #ffd54f;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .button-container {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+      min-height: 55px; 
+    }
+
+    button {
+      padding: 15px 25px;
+      font-size: 20px;
+      border-radius: 12px;
+      border: none;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-wrong { background-color: #ef5350; display: none; }
+    .btn-right { background-color: #66bb6a; display: none; }
+    .btn-reveal { background-color: #ab47bc; width: 100%; } 
+    
+    .progress {
+      margin-top: 20px;
+      font-size: 16px;
+      color: #00838f;
+      font-weight: bold;
+    }
+
+    .modal {
+      display: none; 
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.6);
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .modal-content {
+      background-color: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      width: 80%;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .modal-btn {
+      margin-top: 15px;
+      padding: 12px 20px;
+      font-size: 16px;
+      background-color: #29b6f6;
+      width: 100%;
+    }
+    
+    .modal-btn-alt { background-color: #ab47bc; }
+    .modal-btn-red { background-color: #ef5350; }
+
+    .falling-card {
+      position: fixed;
+      top: -100px;
+      width: 30px;
+      height: 45px;
+      background-color: white;
+      border-radius: 4px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      z-index: 5;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(120vh) rotate(360deg); }
+    }
+
+    /* Styling for the Parent PIN input */
+    .pin-input, .week-input {
+      font-size: 24px;
+      text-align: center;
+      width: 100px;
+      padding: 10px;
+      margin: 15px 0;
+      border-radius: 8px;
+      border: 2px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+  <button id="settings-btn" class="settings-button" onclick="openSettings()">⚙️</button>
+  <button id="mute-btn" class="mute-button" onclick="toggleMute()">🔊</button>
+
+  <h1>Week <span id="week-display">1</span></h1>
+  <h3>Goal: Reach Level <span id="target-display">2</span></h3>
+
+  <div class="card" id="main-card">
+    <div class="folder-tag">Level <span id="folder-display">1</span></div>
+    
+    <div id="audio-buttons" class="audio-btn-container">
+      <button id="play-audio-btn" class="play-word-btn" onclick="speakWord()">▶️ Listen</button>
+      <button id="play-sentence-btn" class="play-sentence-btn" onclick="speakSentence()">💬 In a Sentence</button>
+    </div>
+    
+    <div class="word" id="word-display">Word</div>
+  </div>
+
+  <div class="button-container" id="btn-container">
+    <button class="btn-reveal" id="btn-reveal" onclick="revealWord()">👀 Show Word</button>
+    <button class="btn-wrong" id="btn-wrong" onclick="handleAnswer(false)">Try Again</button>
+    <button class="btn-right" id="btn-right" onclick="handleAnswer(true)">Got It!</button>
+  </div>
+  
+  <div class="progress" id="progress-display"></div>
+
+  <div class="modal" id="level-modal">
+    <div class="modal-content">
+      <h2>Great Job! 🎉</h2>
+      <p>All words reached the target level!</p>
+      <button class="modal-btn" id="btn-next-week" onclick="nextWeek()">Start Next Week</button>
+      <button class="modal-btn modal-btn-alt" onclick="keepPracticing()">Keep Practicing</button>
+    </div>
+  </div>
+
+  <div class="modal" id="settings-modal">
+    <div class="modal-content">
+      
+      <div id="pin-section">
+        <h2>Parent Access</h2>
+        <p>Enter PIN to adjust the starting week:</p>
+        <input type="password" id="pin-input" class="pin-input" placeholder="****">
+        <button class="modal-btn" onclick="checkPin()">Unlock</button>
+        <button class="modal-btn modal-btn-red" onclick="closeSettings()">Cancel</button>
+      </div>
+
+      <div id="settings-section" style="display: none;">
+        <h2>Jump to Week</h2>
+        <p>Select Week (1-32):</p>
+        <input type="number" id="week-input" class="week-input" min="1" max="32">
+        <button class="modal-btn" onclick="applySettings()">Start This Week</button>
+        <button class="modal-btn modal-btn-red" onclick="closeSettings()">Cancel</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="words.js"></script>
+
+  <script>
+    // --- Parent Settings Logic ---
+    // You can change "1234" to any code you prefer!
+    const PARENT_PIN = "1234";
+
+    function openSettings() {
+      document.getElementById('settings-modal').style.display = 'flex';
+      document.getElementById('pin-section').style.display = 'block';
+      document.getElementById('settings-section').style.display = 'none';
+      document.getElementById('pin-input').value = '';
+    }
+
+    function closeSettings() {
+      document.getElementById('settings-modal').style.display = 'none';
+    }
+
+    function checkPin() {
+      const enteredPin = document.getElementById('pin-input').value;
+      if (enteredPin === PARENT_PIN) {
+        document.getElementById('pin-section').style.display = 'none';
+        document.getElementById('settings-section').style.display = 'block';
+        document.getElementById('week-input').value = currentWeek;
+      } else {
+        alert("Incorrect PIN. Please try again.");
+      }
+    }
+
+    function applySettings() {
+      const newWeek = parseInt(document.getElementById('week-input').value);
+      if (newWeek >= 1 && newWeek <= 32) {
+        currentWeek = newWeek;
+        targetFolder = 2; // Resets the goal for the new week
+        
+        // This resets Lily's progress back to Level 1 for the week she jumps to
+        words.forEach(w => {
+          if (w.week === currentWeek) {
+            w.folder = 1; 
+          }
+        });
+
+        closeSettings();
+        renderCard();
+      } else {
+        alert("Please enter a valid week between 1 and 32.");
+      }
+    }
+
+    // --- Audio and Mute Logic ---
+    let isMuted = false;
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊';
+    }
+
+    function playDing() {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(1200, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.3);
+    }
+
+    function speakWord() {
+      if (!currentWord || isMuted) return;
+      window.speechSynthesis.cancel(); 
+      let speech = new SpeechSynthesisUtterance();
+      speech.text = currentWord.text;
+      speech.rate = 0.8; 
+      window.speechSynthesis.speak(speech);
+    }
+
+    function speakSentence() {
+      if (!currentWord || !currentWord.sentence || isMuted) return;
+      window.speechSynthesis.cancel(); 
+      let speech = new SpeechSynthesisUtterance();
+      speech.text = currentWord.sentence;
+      speech.rate = 0.85; 
+      window.speechSynthesis.speak(speech);
+    }
+
+    function revealWord() {
+      document.getElementById('audio-buttons').style.display = 'none';
+      document.getElementById('word-display').style.display = 'block';
+      
+      document.getElementById('btn-reveal').style.display = 'none';
+      document.getElementById('btn-wrong').style.display = 'block';
+      document.getElementById('btn-right').style.display = 'block';
+    }
+
+    // --- Game Data and Logic ---
+    let words = flashcardData; 
+    let currentWeek = 1;
+    let targetFolder = 2; 
+    let currentWord = null;
+
+    function renderCard() {
+      document.getElementById('btn-container').style.pointerEvents = 'auto';
+
+      let availableWords = words.filter(w => w.week === currentWeek);
+      
+      if (availableWords.length === 0) {
+        document.getElementById('word-display').innerText = "All done!";
+        document.getElementById('word-display').style.display = 'block';
+        document.getElementById('audio-buttons').style.display = 'none';
+        document.getElementById('btn-reveal').style.display = 'none';
+        return;
+      }
+
+      let randomIndex = Math.floor(Math.random() * availableWords.length);
+      currentWord = availableWords[randomIndex];
+
+      document.getElementById('week-display').innerText = currentWeek;
+      document.getElementById('target-display').innerText = targetFolder;
+      document.getElementById('word-display').innerText = currentWord.text;
+      document.getElementById('folder-display').innerText = currentWord.folder;
+      
+      document.getElementById('word-display').style.display = 'none';
+      document.getElementById('audio-buttons').style.display = 'flex';
+      
+      if (currentWord.sentence) {
+        document.getElementById('play-sentence-btn').style.display = 'block';
+      } else {
+        document.getElementById('play-sentence-btn').style.display = 'none';
+      }
+      
+      document.getElementById('btn-reveal').style.display = 'block';
+      document.getElementById('btn-wrong').style.display = 'none';
+      document.getElementById('btn-right').style.display = 'none';
+
+      updateProgress(availableWords);
+    }
+
+    function handleAnswer(isCorrect) {
+      if (!currentWord) return;
+
+      const cardEl = document.getElementById('main-card');
+      const btnContainer = document.getElementById('btn-container');
+      btnContainer.style.pointerEvents = 'none';
+
+      if (isCorrect) {
+        if (!isMuted) playDing();
+        currentWord.folder = Math.min(10, currentWord.folder + 1);
+        
+        cardEl.classList.remove('bounce');
+        void cardEl.offsetWidth; 
+        cardEl.classList.add('bounce');
+
+        setTimeout(() => {
+          checkLevelUp();
+        }, 400);
+
+      } else {
+        currentWord.folder = 1;
+        checkLevelUp(); 
+      }
+    }
+
+    function updateProgress(availableWords) {
+      let masteredCount = availableWords.filter(w => w.folder >= targetFolder).length;
+      document.getElementById('progress-display').innerText = 
+        `Words at Level ${targetFolder} or higher: ${masteredCount} / ${availableWords.length}`;
+    }
+
+    function checkLevelUp() {
+      let availableWords = words.filter(w => w.week === currentWeek);
+      let allPassed = availableWords.every(w => w.folder >= targetFolder);
+
+      if (allPassed) {
+        triggerFallingCards();
+      } else {
+        renderCard(); 
+      }
+    }
+
+    function triggerFallingCards() {
+      for (let i = 0; i < 30; i++) {
+        let fc = document.createElement('div');
+        fc.classList.add('falling-card');
+        fc.style.left = Math.random() * 100 + 'vw';
+        fc.style.animationDuration = (Math.random() * 2 + 1.5) + 's'; 
+        fc.style.animationDelay = (Math.random() * 0.5) + 's';
+        const colors = ['#ff9999', '#99ff99', '#9999ff', '#ffff99', '#ffffff'];
+        fc.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        document.body.appendChild(fc);
+        setTimeout(() => { fc.remove(); }, 5000);
+      }
+
+      setTimeout(() => {
+        let modal = document.getElementById('level-modal');
+        modal.style.display = 'flex';
+        let nextWeekExists = words.some(w => w.week === currentWeek + 1);
+        document.getElementById('btn-next-week').style.display = nextWeekExists ? 'block' : 'none';
+      }, 1500);
+    }
+
+    function nextWeek() {
+      currentWeek++;
+      targetFolder = 2; 
+      document.getElementById('level-modal').style.display = 'none';
+      renderCard();
+    }
+
+    function keepPracticing() {
+      targetFolder = Math.min(10, targetFolder + 1);
+      document.getElementById('level-modal').style.display = 'none';
+      renderCard();
+    }
+
+    renderCard();
+  </script>
+
+</body>
+</html>
