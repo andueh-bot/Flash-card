@@ -20,7 +20,6 @@
     h1 { color: #00838f; margin-bottom: 5px; margin-top: 40px; }
     h3 { color: #005662; margin-top: 0; font-weight: normal; }
 
-    /* New Settings Button */
     .settings-button {
       position: absolute;
       top: 15px;
@@ -50,7 +49,7 @@
     .card {
       background-color: white;
       width: 280px;
-      height: 240px; 
+      min-height: 250px; 
       margin: 20px 0;
       border-radius: 20px;
       box-shadow: 0 8px 16px rgba(0,0,0,0.15);
@@ -59,6 +58,8 @@
       justify-content: center;
       align-items: center;
       position: relative;
+      padding: 15px;
+      box-sizing: border-box;
     }
 
     @keyframes bounce {
@@ -81,19 +82,39 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      width: 80%;
+      width: 100%;
+    }
+
+    .listen-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
     }
 
     .play-word-btn {
       background-color: #29b6f6;
       color: white;
-      font-size: 20px;
+      font-size: 16px;
       padding: 12px;
       border: none;
       border-radius: 12px;
       font-weight: bold;
       box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-      width: 100%;
+      flex: 1; 
+      cursor: pointer;
+    }
+
+    .play-slow-btn {
+      background-color: #0288d1; 
+      color: white;
+      font-size: 16px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      flex: 1; 
+      cursor: pointer;
     }
 
     .play-sentence-btn {
@@ -106,6 +127,53 @@
       font-weight: bold;
       box-shadow: 0 4px 8px rgba(0,0,0,0.1);
       width: 100%;
+      cursor: pointer;
+    }
+
+    .mic-btn {
+      background-color: #ef5350; 
+      color: white;
+      font-size: 18px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .spell-input-container {
+      display: none;
+      width: 100%;
+      margin-top: 5px;
+    }
+
+    .spell-input {
+      width: 100%;
+      font-size: 24px;
+      padding: 10px;
+      text-align: center;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      text-transform: uppercase; 
+      letter-spacing: 2px;
+      font-weight: bold;
+    }
+
+    .submit-spell-btn {
+      background-color: #66bb6a;
+      color: white;
+      font-size: 18px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 100%;
+      margin-top: 10px;
+      cursor: pointer;
     }
 
     .folder-tag {
@@ -139,7 +207,8 @@
 
     .btn-wrong { background-color: #ef5350; display: none; }
     .btn-right { background-color: #66bb6a; display: none; }
-    .btn-reveal { background-color: #ab47bc; width: 100%; } 
+    /* Hidden by default now */
+    .btn-reveal { background-color: #ab47bc; width: 100%; display: none; } 
     
     .progress {
       margin-top: 20px;
@@ -194,7 +263,6 @@
       to { transform: translateY(120vh) rotate(360deg); }
     }
 
-    /* Styling for the Parent PIN input */
     .pin-input, .week-input {
       font-size: 24px;
       text-align: center;
@@ -203,6 +271,21 @@
       margin: 15px 0;
       border-radius: 8px;
       border: 2px solid #ccc;
+    }
+
+    /* Style for the new parent setting checkbox */
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      font-size: 16px;
+      color: #333;
+    }
+    .checkbox-container input {
+      width: 24px;
+      height: 24px;
+      margin-right: 10px;
     }
   </style>
 </head>
@@ -218,15 +301,24 @@
     <div class="folder-tag">Level <span id="folder-display">1</span></div>
     
     <div id="audio-buttons" class="audio-btn-container">
-      <button id="play-audio-btn" class="play-word-btn" onclick="speakWord()">▶️ Listen</button>
+      <div class="listen-row">
+        <button id="play-audio-btn" class="play-word-btn" onclick="speakWord()">▶️ Listen</button>
+        <button id="play-slow-btn" class="play-slow-btn" onclick="speakWordSlow()">🐢 Slower</button>
+      </div>
       <button id="play-sentence-btn" class="play-sentence-btn" onclick="speakSentence()">💬 In a Sentence</button>
+      <button id="mic-btn" class="mic-btn" onclick="startListening()">🎤 Tap to Spell (or Type)</button>
+      
+      <div id="spell-input-container" class="spell-input-container">
+        <input type="text" id="spell-input" class="spell-input" placeholder="...">
+        <button id="submit-spell-btn" class="submit-spell-btn" onclick="checkSpelling()">✅ Check Spelling</button>
+      </div>
     </div>
     
     <div class="word" id="word-display">Word</div>
   </div>
 
   <div class="button-container" id="btn-container">
-    <button class="btn-reveal" id="btn-reveal" onclick="revealWord()">👀 Show Word</button>
+    <button class="btn-reveal" id="btn-reveal" onclick="revealWord()">👀 Manual Reveal</button>
     <button class="btn-wrong" id="btn-wrong" onclick="handleAnswer(false)">Try Again</button>
     <button class="btn-right" id="btn-right" onclick="handleAnswer(true)">Got It!</button>
   </div>
@@ -244,32 +336,36 @@
 
   <div class="modal" id="settings-modal">
     <div class="modal-content">
-      
       <div id="pin-section">
         <h2>Parent Access</h2>
-        <p>Enter PIN to adjust the starting week:</p>
+        <p>Enter PIN to access settings:</p>
         <input type="password" id="pin-input" class="pin-input" placeholder="****">
         <button class="modal-btn" onclick="checkPin()">Unlock</button>
         <button class="modal-btn modal-btn-red" onclick="closeSettings()">Cancel</button>
       </div>
-
       <div id="settings-section" style="display: none;">
-        <h2>Jump to Week</h2>
-        <p>Select Week (1-32):</p>
+        <h2>Settings</h2>
+        <p>Jump to Week (1-32):</p>
         <input type="number" id="week-input" class="week-input" min="1" max="32">
-        <button class="modal-btn" onclick="applySettings()">Start This Week</button>
+        
+        <div class="checkbox-container">
+          <label style="display: flex; align-items: center; cursor: pointer;">
+            <input type="checkbox" id="reveal-toggle"> Enable "Manual Reveal"
+          </label>
+        </div>
+
+        <button class="modal-btn" onclick="applySettings()">Save & Start</button>
         <button class="modal-btn modal-btn-red" onclick="closeSettings()">Cancel</button>
       </div>
-
     </div>
   </div>
 
   <script src="words.js"></script>
 
   <script>
-    // --- Parent Settings Logic ---
-    // You can change "1234" to any code you prefer!
     const PARENT_PIN = "1234";
+    // Defaults to false, so the button is hidden automatically
+    let manualRevealEnabled = false; 
 
     function openSettings() {
       document.getElementById('settings-modal').style.display = 'flex';
@@ -288,24 +384,22 @@
         document.getElementById('pin-section').style.display = 'none';
         document.getElementById('settings-section').style.display = 'block';
         document.getElementById('week-input').value = currentWeek;
+        // Set the checkbox state to match the current setting
+        document.getElementById('reveal-toggle').checked = manualRevealEnabled;
       } else {
         alert("Incorrect PIN. Please try again.");
       }
     }
 
     function applySettings() {
+      // Save the checkbox status
+      manualRevealEnabled = document.getElementById('reveal-toggle').checked;
+
       const newWeek = parseInt(document.getElementById('week-input').value);
       if (newWeek >= 1 && newWeek <= 32) {
         currentWeek = newWeek;
-        targetFolder = 2; // Resets the goal for the new week
-        
-        // This resets Lily's progress back to Level 1 for the week she jumps to
-        words.forEach(w => {
-          if (w.week === currentWeek) {
-            w.folder = 1; 
-          }
-        });
-
+        targetFolder = 2; 
+        words.forEach(w => { if (w.week === currentWeek) w.folder = 1; });
         closeSettings();
         renderCard();
       } else {
@@ -313,7 +407,6 @@
       }
     }
 
-    // --- Audio and Mute Logic ---
     let isMuted = false;
 
     function toggleMute() {
@@ -344,6 +437,15 @@
       window.speechSynthesis.speak(speech);
     }
 
+    function speakWordSlow() {
+      if (!currentWord || isMuted) return;
+      window.speechSynthesis.cancel(); 
+      let speech = new SpeechSynthesisUtterance();
+      speech.text = currentWord.text;
+      speech.rate = 0.4; 
+      window.speechSynthesis.speak(speech);
+    }
+
     function speakSentence() {
       if (!currentWord || !currentWord.sentence || isMuted) return;
       window.speechSynthesis.cancel(); 
@@ -351,6 +453,70 @@
       speech.text = currentWord.sentence;
       speech.rate = 0.85; 
       window.speechSynthesis.speak(speech);
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+    
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = true; 
+      recognition.lang = 'en-US';
+
+      recognition.onstart = function() {
+        document.getElementById('mic-btn').innerText = "🔴 Listening... (Speak letters)";
+        document.getElementById('mic-btn').style.backgroundColor = "#ff7043";
+        document.getElementById('spell-input-container').style.display = 'block';
+        document.getElementById('spell-input').value = '';
+        document.getElementById('spell-input').style.borderColor = '#ccc';
+      };
+
+      recognition.onresult = function(event) {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          transcript += event.results[i][0].transcript;
+        }
+        document.getElementById('spell-input').value = transcript;
+      };
+
+      recognition.onend = function() {
+        document.getElementById('mic-btn').innerText = "🎤 Tap to Spell Again";
+        document.getElementById('mic-btn').style.backgroundColor = "#ef5350";
+      };
+
+      recognition.onerror = function(event) {
+        document.getElementById('mic-btn').innerText = "🎤 Tap to Spell Again";
+        document.getElementById('mic-btn').style.backgroundColor = "#ef5350";
+      };
+    }
+
+    function startListening() {
+      if (recognition) {
+        window.speechSynthesis.cancel();
+        document.getElementById('spell-input-container').style.display = 'block';
+        document.getElementById('spell-input').style.borderColor = '#ccc';
+        
+        try {
+          recognition.start();
+        } catch(e) {}
+      } else {
+        document.getElementById('spell-input-container').style.display = 'block';
+        document.getElementById('mic-btn').style.display = 'none';
+      }
+    }
+
+    function checkSpelling() {
+      let userInput = document.getElementById('spell-input').value;
+      let spelledWord = userInput.toLowerCase().replace(/[\s\.\-]/g, '');
+      
+      if (spelledWord === currentWord.text.toLowerCase()) {
+        handleAnswer(true);
+      } else {
+        document.getElementById('spell-input').style.borderColor = "#ef5350";
+        // Even if the manual reveal is disabled, checking an incorrect answer will automatically reveal the right one
+        revealWord(); 
+      }
     }
 
     function revealWord() {
@@ -362,7 +528,6 @@
       document.getElementById('btn-right').style.display = 'block';
     }
 
-    // --- Game Data and Logic ---
     let words = flashcardData; 
     let currentWeek = 1;
     let targetFolder = 2; 
@@ -398,7 +563,25 @@
         document.getElementById('play-sentence-btn').style.display = 'none';
       }
       
-      document.getElementById('btn-reveal').style.display = 'block';
+      if (SpeechRecognition) {
+        document.getElementById('mic-btn').style.display = 'block';
+        document.getElementById('mic-btn').innerText = "🎤 Tap to Spell (or Type)";
+      } else {
+        document.getElementById('mic-btn').style.display = 'none';
+        document.getElementById('spell-input-container').style.display = 'block';
+      }
+
+      document.getElementById('spell-input-container').style.display = 'none';
+      document.getElementById('spell-input').value = '';
+      document.getElementById('spell-input').style.borderColor = '#ccc';
+
+      // Check the parent settings to decide if the manual reveal button should appear
+      if (manualRevealEnabled) {
+        document.getElementById('btn-reveal').style.display = 'block';
+      } else {
+        document.getElementById('btn-reveal').style.display = 'none';
+      }
+
       document.getElementById('btn-wrong').style.display = 'none';
       document.getElementById('btn-right').style.display = 'none';
 
@@ -412,6 +595,9 @@
       const btnContainer = document.getElementById('btn-container');
       btnContainer.style.pointerEvents = 'none';
 
+      document.getElementById('audio-buttons').style.display = 'none';
+      document.getElementById('word-display').style.display = 'block';
+
       if (isCorrect) {
         if (!isMuted) playDing();
         currentWord.folder = Math.min(10, currentWord.folder + 1);
@@ -422,7 +608,7 @@
 
         setTimeout(() => {
           checkLevelUp();
-        }, 400);
+        }, 800); 
 
       } else {
         currentWord.folder = 1;
